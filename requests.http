@@ -1,0 +1,47 @@
+### Public: list books (200)
+GET http://localhost:8080/library-v3/api/books
+
+### Unauthenticated create book -> 401 Unauthorized
+POST http://localhost:8080/library-v3/api/books
+Content-Type: application/json
+
+{"title": "Unauthorized", "author": "Test", "isbn": "9780375760391"}
+
+### Student tries to create book -> 403 Forbidden
+POST http://localhost:8080/library-v3/api/books
+Authorization: Basic student change-me
+Content-Type: application/json
+
+{"title": "Forbidden", "author": "Test", "isbn": "9780375760392"}
+
+### Librarian creates book -> 201 Created + Location
+POST http://localhost:8080/library-v3/api/books
+Authorization: Basic librarian change-me
+Content-Type: application/json
+
+{"title": "The Botany of Desire", "author": "Michael Pollan", "isbn": "9780375760396"}
+
+### Librarian sends blank title -> 400 application/problem+json
+POST http://localhost:8080/library-v3/api/books
+Authorization: Basic librarian change-me
+Content-Type: application/json
+
+{"title": "", "author": "x", "isbn": "9780375760396"}
+
+### Librarian creates member -> 201 Created
+POST http://localhost:8080/library-v3/api/members
+Authorization: Basic librarian change-me
+Content-Type: application/json
+
+{"name": "student", "email": "student@campus.edu"}
+
+### Student borrows book -> 201 Created (triggers virtual-thread observer after commit)
+POST http://localhost:8080/library-v3/api/loans
+Authorization: Basic student change-me
+Content-Type: application/json
+
+{"bookId": 1, "memberId": 1}
+
+### Student returns own loan -> 200 OK
+POST http://localhost:8080/library-v3/api/loans/1/return
+Authorization: Basic student change-me
